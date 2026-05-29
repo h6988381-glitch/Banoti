@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>بنوتي  </title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(145deg, #ffe4ec 0%, #ffc0d0 100%);
+            min-height: 100vh;
+            color: #5e2e45;
+            overflow-x: auto;
+        }
+
+        /* شاشة القفل على شكل قلب كبير */
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffeef4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .heart-lock {
+            position: relative;
+            background: #ffd9e4;
+            width: 460px;
+            max-width: 90%;
+            border-radius: 70px 70px 70px 70px;
+            padding: 50px 25px 45px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(199, 50, 90, 0.3);
+            border: 3px solid #ff99bb;
+        }
+        /* شكل قلب خارجي عبر before/after */
+        .heart-lock::before {
+            content: "❤️";
+            font-size: 90px;
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff4d6d;
+            text-shadow: 0 5px 15px #ff80a5;
+        }
+        .heart-lock::after {
+            content: "❤️";
+            font-size: 40px;
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            color: #ff99bb;
+            opacity: 0.7;
+        }
+        .lock-card-inner {
+            background: #fff5f8;
+            border-radius: 55px;
+            padding: 40px 20px 30px;
+        }
+        .lock-icon {
+            font-size: 70px;
+            color: #e63966;
+            animation: gentleBeat 1.5s infinite;
+        }
+        @keyframes gentleBeat {
+            0% { transform: scale(1); text-shadow: 0 0 0 #ffb3c6; }
+            50% { transform: scale(1.1); text-shadow: 0 0 20px #ff6699; }
+            100% { transform: scale(1); }
+        }
+        .lock-card-inner h2 {
+            font-size: 2.2rem;
+            margin: 15px 0 10px;
+            color: #bc4a6e;
+        }
+        .lock-card-inner input {
+            width: 100%;
+            padding: 18px;
+            margin: 20px 0;
+            background: #fff0f5;
+            border: 2px solid #ff99bb;
+            border-radius: 60px;
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: bold;
+            color: #8b3c5e;
+            outline: none;
+        }
+        .unlock-btn {
+            background: #ff6b9d;
+            border: none;
+            padding: 15px 25px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            width: 85%;
+            transition: 0.2s;
+            box-shadow: 0 6px 14px #ff99bb;
+        }
+        .error-msg {
+            color: #d64374;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .hint-text {
+            margin-top: 20px;
+            font-size: 0.95rem;
+            color: #9b5a76;
+        }
+
+        /* شاشة الترحيب (كتابة كلمة كلمة) */
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffdfe8;
+            z-index: 1100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .welcome-box {
+            background: #fff2f7;
+            border-radius: 80px;
+            padding: 50px 35px;
+            max-width: 750px;
+            width: 85%;
+            text-align: center;
+            border: 3px solid #ff99bb;
+        }
+        .typewriter-text {
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: #9b3357;
+            min-height: 240px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        .next-btn {
+            background: #ff6b9d;
+            border: none;
+            padding: 16px 45px;
+            font-size: 1.7rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-app {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+        /* رأس الموقع */
+        .hero-header {
+            background: rgba(255, 240, 245, 0.9);
+            border-radius: 90px;
+            padding: 15px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 45px;
+            border: 2px solid #ffb7cc;
+        }
+        .live-clock {
+            background: #ffc0d4;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        .song-controls {
+            background: #ff9bbd;
+            padding: 8px 20px;
+            border-radius: 60px;
+            display: flex;
+            gap: 12px;
+        }
+        .song-controls button {
+            background: #ff4d79;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        /* العداد الكبير */
+        .countdown-big {
+            text-align: center;
+            background: #fff0f5dd;
+            border-radius: 85px;
+            padding: 35px 20px;
+            margin: 35px 0;
+            border: 2px solid #ff99bb;
+        }
+        .countdown-big h2 {
+            font-size: 2.3rem;
+            margin-bottom: 20px;
+            color: #bd4570;
+        }
+        .timer-big {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .timer-big div {
+            background: #ffd9e6;
+            padding: 20px 35px;
+            border-radius: 50px;
+            font-size: 2.6rem;
+            font-weight: 800;
+            min-width: 130px;
+            color: #ae3f64;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .timer-big span {
+            font-size: 1rem;
+            display: block;
+            margin-top: 8px;
+            color: #b35173;
+        }
+
+        /* رسائل الحب */
+        .message-love {
+            background: #fff0f5cc;
+            border-radius: 60px;
+            padding: 30px;
+            text-align: center;
+            margin: 35px 0;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border-right: 8px solid #ff77a5;
+            border-left: 8px solid #ff77a5;
+        }
+
+        /* الهدايا */
+        .gifts-zone {
+            background: #ffeef4aa;
+            border-radius: 70px;
+            padding: 35px;
+            margin: 45px 0;
+        }
+        .gifts-title {
+            font-size: 2.2rem;
+            text-align: center;
+            margin-bottom: 35px;
+            color: #bc4a6e;
+        }
+        .gifts-flex {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .gift-item {
+            background: #fff5f9;
+            border-radius: 60px;
+            padding: 25px 20px;
+            width: 200px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid #ff99bb;
+            transition: 0.2s;
+        }
+        .gift-item i {
+            font-size: 70px;
+            color: #e6628c;
+        }
+        .gift-item p {
+            font-size: 1.4rem;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        /* الصورة */
+        .romantic-photo {
+            text-align: center;
+            margin: 40px 0;
+        }
+        .romantic-photo img {
+            width: 320px;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 70px;
+            border: 5px solid #ffb3c6;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.1);
+        }
+
+        /* قصص طويلة - كلام كثير */
+        .long-story {
+            background: rgba(255, 235, 240, 0.8);
+            border-radius: 70px;
+            padding: 40px;
+            margin: 40px 0;
+        }
+        .long-story h3 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #bd4570;
+        }
+        .story-paragraph {
+            font-size: 1.25rem;
+            line-height: 1.9;
+            margin-bottom: 25px;
+        }
+
+        .quotes-many {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px,1fr));
+            gap: 25px;
+            margin: 45px 0;
+        }
+        .quote-card {
+            background: #fff2f7;
+            border-radius: 45px;
+            padding: 20px;
+            border-right: 6px solid #ff77a5;
+            font-size: 1.2rem;
+        }
+        footer {
+            text-align: center;
+            padding: 35px;
+            font-size: 1.2rem;
+            color: #a54f6e;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-content {
+            background: #ffeef4;
+            border-radius: 80px;
+            padding: 40px;
+            max-width: 85%;
+            text-align: center;
+            border: 3px solid #ff99bb;
+        }
+        @media (max-width: 750px) {
+            .timer-big div { font-size: 1.7rem; padding: 12px 18px; min-width: 70px; }
+            .message-love { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- شاشة القفل بشكل قلب -->
+<div class="lock-screen" id="lockScreen">
+    <div class="heart-lock">
+        <div class="lock-card-inner">
+            
+            <h2>بنوتي </h2>
+             <div class="lock-icon"><i class="fas fa-heart"></i></div>
+            <h2>جاهزه </h2>
+            <p>ارجعي ليه تاني وانا ابعتلك كلمه السر</p>
+            <input type="password" id="passwordInput" placeholder="••••••">
+            <button class="unlock-btn" id="unlockBtn">Next</button>
+            <div id="lockError" class="error-msg"></div>
+           
+        </div>
+    </div>
+</div>
+
+<!-- شاشة الترحيب (كلمة كلمة) -->
+<div class="welcome-screen" id="welcomeScreen" style="display: none;">
+    <div class="welcome-box">
+        <div class="typewriter-text" id="typewriterMessage"></div>
+        <button class="next-btn" id="nextBtn">Next</button>
+    </div>
+</div>
+
+<!-- المحتوى الرئيسي -->
+<div class="main-app" id="mainApp">
+    <div class="hero-header">
+        <div class="live-clock" id="liveClock">--:--:--</div>
+        <div><i class="fas fa-crown"></i> <strong style="font-size:1.4rem;"></strong></div>
+        <div class="song-controls">
+            <button id="playSongBtn"><i class="fas fa-play"></i> أغنية</button>
+            <button id="pauseSongBtn" style="display:none;"><i class="fas fa-pause"></i> إيقاف</button>
+        </div>
+    </div>
+
+    <!-- عداد كبير جداً -->
+    <div class="countdown-big">
+        <h2><i class="fas fa-hourglass-half"></i> عيد الحب 2026 - 14 فبراير</h2>
+        <div class="timer-big" id="valentineTimer">
+            <div><span id="days">00</span> <span>يوم</span></div>
+            <div><span id="hours">00</span> <span>ساعة</span></div>
+            <div><span id="minutes">00</span> <span>دقيقة</span></div>
+            <div><span id="seconds">00</span> <span>ثانية</span></div>
+        </div>
+        <p style="margin-top: 20px; font-size:1.3rem;">✨ من 2026 وإلى الأبد، قلبي لكِ وحدكِ ✨</p>
+    </div>
+
+    <!-- رسالة متجددة -->
+    <div class="message-love" id="rollingMessage">
+        💖 مريم، كل ثانية بحبك تكتب ذكرى جديدة 💖
+    </div>
+
+    <!-- هدايا تفاعلية -->
+    <div class="gifts-zone">
+        <div class="gifts-title"><i class="fas fa-gift"></i> هدايا من القلب لمريم</div>
+        <div class="gifts-flex">
+            <div class="gift-item" data-gift="rose"><i class="fas fa-fan"></i><p>🌹 وردة حب</p></div>
+            <div class="gift-item" data-gift="box"><i class="fas fa-gift"></i><p>🎁 صندوق أسرار</p></div>
+            <div class="gift-item" data-gift="necklace"><i class="fas fa-gem"></i><p>💎 ألماس القلوب</p></div>
+            <div class="gift-item" data-gift="letter"><i class="fas fa-envelope"></i><p>💌 رسالة صادقة</p></div>
+        </div>
+    </div>
+
+    <!-- صورة رومانسية -->
+    <div class="romantic-photo">
+        <img src="https://www.bing.com/th/id/OIP.0xDsh6unHVqBu0r0DuDRlQHaHZ?w=193&h=192&c=8&rs=1&qlt=90&r=0&o=6&pid=3.1&rm=2" alt="حب مريم">
+        <p style="margin-top: 15px;">📸 أول أيامنا الجميلة - 2026</p>
+    </div>
+
+    <!-- قصص كثيرة جداً (كلام كثير) -->
+    <div class="long-story">
+        <h3><i class="fas fa-book-heart"></i> حكايات وذكريات مع مريم</h3>
+        <div class="story-paragraph">
+            🌟 في عام 2026، كان لقاؤنا الأول بمثابة بداية لحب لن ينتهي أبداً. مريم، منذ أن رأيت عيناكِ، عرفت أنني وجدت نصفى الآخر. نتذكر سويًا أول نزهة لنا على شاطئ القمر، أول كلمة حب تبادلناها بكل خجل، وأول ضحكة جمعتنا تحت المطر. كل هذه التفاصيل الصغيرة أصبحت الآن كنزاً لا يفنى.
+        </div>
+        <div class="story-paragraph">
+            💫 في كل صباح، أستيقظ وأنا ممتن لأنكِ بجانبي. حب مريم جعلني أؤمن أن الأقدار تكتب أجمل القصص. ذكرياتنا تمتد كالنهر، كل يوم يضيف إليها منظراً جميلاً. أتذكر أول عيد حب لنا في فبراير 2026، أعددت لكِ مفاجأة بسيطة لكنها جعلتكِ تبتسمين، وتلك الابتسامة كانت كافية لإضاءة حياتي كلها.
+        </div>
+        <div class="story-paragraph">
+            📖 مريم، أنتِ ليست مجرد حبيبة، بل أنتِ رفيقة الروح والملهمة. كل أغنية أسمعها تذكرني بكِ، وكل فيلم رومانسي أشاهده أتخيلنا نحن الأبطال. أحب كيف تحلمين، وكيف تدعمينني، وكيف تجعلين العالم مكاناً أفضل. في عام 2026 بدأت حكايتنا، لكنها لن تنتهي أبداً. شكراً لأنكِ موجودة.
+        </div>
+        <div class="story-paragraph">
+            🌹 أحبكِ كثيراً يا مريم، وكل يوم أكتشف سبباً جديداً يزيد حبي لكِ. أعدكِ بأن أظل أحبكِ كما لم أحب أحداً، وأحافظ على كل ذكرى جمعتنا. لن ننسى أبداً تلك اللحظات التي كنا نتبادل فيها الأحلام، ونتحدث عن المستقبل الذي سنبنيه معاً. المستقبل يبدأ الآن، في كل ثانية معكِ.
+        </div>
+    </div>
+
+    <!-- بطاقات شعرية وكثير -->
+    <div class="quotes-many">
+        <div class="quote-card"><i class="fas fa-heart"></i> "مريم، حبكِ هو المعجزة الوحيدة في حياتي."</div>
+        <div class="quote-card"><i class="fas fa-star"></i> "منذ 2026 وأنتِ النور الذي يضيء ظلامي."</div>
+        <div class="quote-card"><i class="fas fa-feather"></i> "قصتنا لم تُكتب بعد، لكنها بالفعل أجمل ما قرأت."</div>
+        <div class="quote-card"><i class="fas fa-music"></i> "كل أغنية حب في العالم لا تكفي لوصف ما أشعر به تجاهكِ."</div>
+        <div class="quote-card"><i class="fas fa-cloud-moon"></i> "ليلتي حلوة فقط لأني أفكر فيكِ."</div>
+        <div class="quote-card"><i class="fas fa-gem"></i> "أنتِ أغلى جوهرة في تاج حياتي."</div>
+    </div>
+
+    <footer>
+        ❤️ مريم حبيبتي .. من 2026 إلى الأبد، كل ثانية معكِ حكاية لا تموت ❤️<br>
+        <i class="fas fa-calendar-alt"></i> 
+    </footer>
+</div>
+
+<!-- مودال الهدايا -->
+<div id="giftModal" class="modal">
+    <div class="modal-content">
+        <i class="fas fa-heart" style="font-size: 65px; color:#e63966;"></i>
+        <h2 id="modalTitle" style="margin: 15px 0; color:#bc4a6e;">هدية لمريم</h2>
+        <p id="modalMessage" style="font-size: 1.4rem; margin: 15px 0;"></p>
+        <button id="closeModalBtn" style="background:#ff6b9d; border:none; padding:12px 35px; border-radius:50px; color:white; font-size:1.2rem; cursor:pointer;">💖 أغلق</button>
+    </div>
+</div>
+
+<script>
+    // قفل كلمة السر
+    const CORRECT = "Banoti";
+    const lockDiv = document.getElementById('lockScreen');
+    const welcomeDiv = document.getElementById('welcomeScreen');
+    const mainDiv = document.getElementById('mainApp');
+    const unlockButton = document.getElementById('unlockBtn');
+    const passField = document.getElementById('passwordInput');
+    const errorSpan = document.getElementById('lockError');
+
+    function unlockAction() {
+        if(passField.value.trim() === CORRECT) {
+            lockDiv.style.display = 'none';
+            welcomeDiv.style.display = 'flex';
+            startWelcomeTyping();
+        } else {
+            errorSpan.innerText = "❌ كلمة سر خاطئة ❌ حاولي: MeryLove2026";
+            passField.value = '';
+        }
+    }
+    unlockButton.onclick = unlockAction;
+    passField.addEventListener('keypress', e => { if(e.key === 'Enter') unlockAction(); });
+
+    // الترحيب بالكتابة كلمة كلمة
+    const typeDiv = document.getElementById('typewriterMessage');
+    const nextButton = document.getElementById('nextBtn');
+    const fullText = `🌹 بنوتي حبيبتي  🌹\n\nأنا مش بحبك عشان وقت ولا صدفة،\nأنا بحبك لأنك بقيت جزء من يومي ومن روحي.\nوجودك خلّى حياتي أهدى وأجمل من أي حاجة قبل كده،\n\nومعاك حسّيت إن الأمان مش كلمة… ده إحساس ما بيتعوضش. 💖\n\nبحبك يا بنوتي `;
+    let i = 0, typingInterval;
+    function startWelcomeTyping() {
+        typeDiv.innerHTML = '';
+        i = 0;
+        nextButton.disabled = true;
+        nextButton.style.opacity = '0.6';
+        typingInterval = setInterval(() => {
+            if(i < fullText.length) {
+                let ch = fullText[i];
+                if(ch === '\n') typeDiv.innerHTML += '<br>';
+                else typeDiv.innerHTML += ch;
+                i++;
+            } else {
+                clearInterval(typingInterval);
+                nextButton.disabled = false;
+                nextButton.style.opacity = '1';
+            }
+        }, 40);
+    }
+    nextButton.onclick = () => {
+        if(nextButton.disabled) return;
+        welcomeDiv.style.display = 'none';
+        mainDiv.style.display = 'block';
+        startLiveClock();
+        startCountdown();
+        startMessageRotation();
+        initSong();
+        initGifts();
+        showGiftModal("وجودك في حياتي كفاية يخلّي أي يوم أحلى من اللي قبله 🌿");
+    };
+
+    // ساعة
+    function startLiveClock() {
+        const clockSpan = document.getElementById('liveClock');
+        setInterval(() => {
+            const d = new Date();
+            clockSpan.innerHTML = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')} ❤️`;
+        }, 1000);
+    }
+    // عداد عيد الحب 2026
+    function startCountdown() {
+        function getTarget() {
+            let target = new Date(2026, 1, 14, 0, 0, 0);
+            let now = new Date();
+            if(now > target) target = new Date(2027, 1, 14);
+            return target;
+        }
+        function updateTimer() {
+            let diff = getTarget() - new Date();
+            if(diff <= 0) {
+                document.getElementById('days').innerText = '0'; document.getElementById('hours').innerText = '0';
+                document.getElementById('minutes').innerText = '0'; document.getElementById('seconds').innerText = '0';
+                return;
+            }
+            let days = Math.floor(diff/(1000*60*60*24));
+            let hours = Math.floor((diff/(1000*60*60))%24);
+            let mins = Math.floor((diff/(1000*60))%60);
+            let secs = Math.floor((diff/1000)%60);
+            document.getElementById('days').innerText = days;
+            document.getElementById('hours').innerText = hours;
+            document.getElementById('minutes').innerText = mins;
+            document.getElementById('seconds').innerText = secs;
+        }
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    }
+    // رسائل حب متجددة كثيرة
+    const msgArray = [
+        "💖 مريم، أنتِ الحلم الذي تحقق في 2026 💖",
+        "🌹 كل صباح مع ذكراكِ أجمل صباح 🌹",
+        "⭐ حبنا قصة لا تشبه أي قصة أخرى ⭐",
+        "🎵 عندما أراكِ، يغني قلبي أجمل الألحان 🎵",
+        "💌 رسالة اليوم: أنتِ نبضي وروحي، مريم 💌",
+        "✨ ابتسامتكِ تكفي لإضاءة عالمي بأكمله ✨"
+    ];
+    let msgIdx = 0;
+    function startMessageRotation() {
+        const msgDiv = document.getElementById('rollingMessage');
+        setInterval(() => {
+            msgDiv.innerHTML = msgArray[msgIdx % msgArray.length];
+            msgIdx++;
+        }, 11000);
+    }
+
+    // الأغنية (رابط حقيقي لأغنية رومانسية - Perfect)
+    let song = new Audio('https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Loyalty_Freak_Music/Calm/Love_Song_By_A_Ghost_Duet.mp3');
+    song.loop = true;
+    song.volume = 0.6;
+    let isSongPlaying = false;
+    const playBtn = document.getElementById('playSongBtn');
+    const pauseBtnElem = document.getElementById('pauseSongBtn');
+    function initSong() {
+        playBtn.onclick = () => {
+            song.play().catch(e => { console.log("يجب تفاعل المستخدم"); alert("إضغطي تشغيل مرة أخرى مع رفع الصوت"); });
+            isSongPlaying = true;
+            playBtn.style.display = 'none';
+            pauseBtnElem.style.display = 'inline-flex';
+        };
+        pauseBtnElem.onclick = () => {
+            song.pause();
+            isSongPlaying = false;
+            playBtn.style.display = 'inline-flex';
+            pauseBtnElem.style.display = 'none';
+        };
+        // محاولة تلقائية بعد التفاعل
+        document.body.addEventListener('click', function autoPlayOnce() {
+            if(mainDiv.style.display === 'block' && !isSongPlaying) {
+                song.play().then(()=>{
+                    isSongPlaying = true;
+                    playBtn.style.display = 'none';
+                    pauseBtnElem.style.display = 'inline-flex';
+                }).catch(()=>{});
+                document.body.removeEventListener('click', autoPlayOnce);
+            }
+        });
+    }
+
+    // الهدايا
+    function initGifts() {
+        const gifts = document.querySelectorAll('.gift-item');
+        gifts.forEach(g => {
+            g.onclick = () => {
+                let type = g.getAttribute('data-gift');
+                if(type === 'rose') showGiftModal("🌹 وردة حمراء لمريم 🌹\nهذه الوردة ترمز لجمال روحكِ وعطر حبكِ.", "🌹 وردة الحب");
+                else if(type === 'box') showGiftModal("🎁 صندوق المفاجآت 🎁\nبداخله كل أمنياتي لكِ: سعادة لا تنتهي وحب أبدي.", "🎁 هدية غامضة");
+                else if(type === 'necklace') showGiftModal("💎 قلادة الألماس 💎\nمثل حبكِ نادر وثمين، أتمنى أن ترتديها في قلبي دائمًا.", "💎 ألماس القلوب");
+                else if(type === 'letter') showGiftModal("💌 رسالة من القلب 💌\nمريم، أنتِ حلمي وواقعي. أحبكِ أكثر من أي شيء في الوجود.", "💌 رسالة حب خالدة");
+            };
+        });
+    }
+    const modal = document.getElementById('giftModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMsg = document.getElementById('modalMessage');
+    const closeModal = document.getElementById('closeModalBtn');
+    function showGiftModal(msg, title) {
+        modalTitle.innerText = title;
+        modalMsg.innerText = msg;
+        modal.style.visibility = 'visible';
+        modal.style.opacity = '1';
+        closeModal.onclick = () => {
+            modal.style.visibility = 'hidden';
+            modal.style.opacity = '0';
+        };
+        setTimeout(() => {
+            modal.style.visibility = 'hidden';
+            modal.style.opacity = '0';
+        }, 5000);
+    }
+</script>
+</body>
+</html>
